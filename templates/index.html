@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Busca de endereço por CEP</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 2rem 1rem; font: 1rem/1.55 system-ui, sans-serif; color: #18342e; background: #edf4f1; }
+        main { max-width: 34rem; margin: 5vh auto; padding: clamp(1.3rem, 5vw, 3rem); background: white; border-radius: 1rem; }
+        h1 { margin: 0 0 1.5rem; line-height: 1.2; }
+        label, dt { font-weight: 650; }
+        form div { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; }
+        input, button { border-radius: .4rem; padding: .6rem .9rem; font: inherit; }
+        input { flex: 1 1 10rem; width: 100%; border: 1px solid #82978f; }
+        button { background: #14624e; color: white; border: 0; cursor: pointer; }
+        section { border-top: 1px solid #d9e6e0; margin-top: 2rem; }
+        dd { margin: 0 0 .6rem; }
+        [role="alert"] { color: #962a22; }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Busca de endereço por CEP</h1>
+    <form action="{{ url_for('buscarcep') }}" method="get">
+        <label for="cep">CEP</label>
+        <div>
+            <input id="cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code"
+                   placeholder="00000-000" value="{{ cep|default('') }}" required>
+            <button type="submit">Buscar</button>
+        </div>
+    </form>
+    {% if erro %}
+        <p role="alert">{{ erro }}</p>
+    {% elif endereco %}
+        <section>
+            <h2>Endereço encontrado</h2>
+            <dl>
+                {% for campo, titulo in [('cep', 'CEP'), ('logradouro', 'Logradouro'), ('complemento', 'Complemento'), ('bairro', 'Bairro'), ('localidade', 'Cidade'), ('uf', 'UF')] %}
+                    <dt>{{ titulo }}</dt>
+                    <dd>{{ endereco.get(campo) or 'Não informado' }}</dd>
+                {% endfor %}
+            </dl>
+        </section>
+    {% endif %}
+</main>
+</body>
+</html>
